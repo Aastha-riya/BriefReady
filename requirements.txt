@@ -1,0 +1,12 @@
+streamlit>=1.42
+groq
+pydantic>=2
+networkx
+plotly
+python-dotenv
+pytest
+hypothesis
+fpdf2
+bcrypt
+Authlib>=1.3.2
+supabase>=2
