@@ -282,7 +282,7 @@ if page == "Workspace":
         else:
             try:
                 with st.spinner("Analysing the request"):
-                    s.base = analyse(text, Groq(api_key=key, timeout=60), secret("GROQ_MODEL", MODEL))
+                    s.base = analyse(text, Groq(api_key=key, timeout=60, max_retries=5), secret("GROQ_MODEL", MODEL))
                 s.request, s.answers, s.run = text, {}, s.get("run", 0) + 1
                 s.verdicts, s.history, s.impact = {}, [], None
                 st.success("Done. Open the Dashboard.")
@@ -676,7 +676,7 @@ elif page == "Clarification Studio":
     if s.answers and (clicked or auto):
         try:
             with st.spinner("Recalculating"):
-                s.impact = impact(a, s.answers, Groq(api_key=secret("GROQ_API_KEY"), timeout=60), secret("GROQ_MODEL", MODEL))
+                s.impact = impact(a, s.answers, Groq(api_key=secret("GROQ_API_KEY"), timeout=60, max_retries=5), secret("GROQ_MODEL", MODEL))
             st.success("Updated. See Intelligence.")
         except Exception as e:
             st.error(f"Could not recalculate ({type(e).__name__}). Earlier results are unchanged.")

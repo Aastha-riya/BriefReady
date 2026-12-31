@@ -3,7 +3,7 @@ import logging
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from groq import Groq
+from groq import Groq, RateLimitError
 from pydantic import BaseModel, Field
 
 from api import config
@@ -50,11 +50,14 @@ def _ai(call):
     if not key:
         raise HTTPException(503, "The AI service is not configured on the server.")
     try:
-        return call(Groq(api_key=key, timeout=60), config.get("GROQ_MODEL") or pipeline.MODEL)
+        return call(Groq(api_key=key, timeout=60, max_retries=5), config.get("GROQ_MODEL") or pipeline.MODEL)
     except ValueError as e:
         if str(e).startswith("Enter a project request"):
             raise HTTPException(422, str(e))
         log.exception("Unusable AI response")
+    except RateLimitError:
+        log.exception("AI rate limit reached")
+        raise HTTPException(429, "The AI token limit was reached. Wait a minute, then try again.")
     except Exception:
         log.exception("AI request failed")
     raise HTTPException(502, "The AI request failed. Try again.")

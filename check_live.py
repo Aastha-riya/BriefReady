@@ -7,7 +7,7 @@ from groq import Groq
 sys.path.insert(0, str(Path(__file__).parent / "backend"))
 from core.pipeline import MODEL, analyse
 load_dotenv()
-client = Groq(api_key=os.environ["GROQ_API_KEY"], timeout=60)
+client = Groq(api_key=os.environ["GROQ_API_KEY"], timeout=60, max_retries=5)
 CASES = {
     "vague": ("Build a modern website quickly.", lambda a: len(a.ambiguities) >= 2 and sum(r.status == "MISSING" for r in a.requirements) >= 3),
     "detailed": ("Build a website with Home, About and Contact pages. The contact form must email us. "
