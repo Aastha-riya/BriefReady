@@ -61,7 +61,7 @@ blockquote { border-left: 3px solid var(--accent); margin: 0; padding-left: 0.75
 /* top navigation */
 .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 aside { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; border-right: 0; border-bottom: 1px solid var(--line); background: var(--bg); padding: 0.75rem max(1rem, calc((100vw - 1200px) / 2)); }
-aside nav { order: 3; width: 100%; flex-direction: row; justify-content: space-between; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+aside nav { order: 3; width: 100%; flex-direction: row; justify-content: flex-start; gap: 0.5rem; overflow-x: auto; white-space: nowrap; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 aside footer { margin: 0 0 0 auto; flex-direction: row; align-items: center; }
 .search { flex: 1; display: flex; max-width: 40rem; } .search input { flex: 1; min-width: 0; border-radius: 6px 0 0 6px; } .search button { border-radius: 0 6px 6px 0; }
 main { max-width: 1232px; padding-top: 2rem; }
@@ -74,10 +74,9 @@ main { max-width: 1232px; padding-top: 2rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0 0.5rem; }
 .feature { color: var(--text); text-decoration: none; min-height: 8rem; } .feature:hover { border-color: var(--accent); }
 @media (max-width: 760px) { .hero-panel { grid-template-columns: 1fr; padding: 1rem; } .search { order: 2; width: 100%; flex-basis: 100%; } }
-/* Moving background: one faint glow in the accent colour, fading out before the content. */
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: 60vh; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 45% 70% at 50% 0%, rgb(111 99 232 / 0.13), transparent 70%);
-  animation: drift 30s ease-in-out infinite alternate; }
-@keyframes drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
-aside { background: transparent; }
-@media (prefers-reduced-motion: reduce) { body::before, .loading { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .loading { animation: none; } }
+/* Dashboard: four figures, then an even two-by-two. */
+.grid:not(.kpis):has(.donut) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card h2 { padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .grid:not(.kpis):has(.donut) { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

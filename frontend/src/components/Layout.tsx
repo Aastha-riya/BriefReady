@@ -56,8 +56,8 @@ export function Layout() {
           <button>Search</button>
         </form>
         <nav>
-          <NavLink to={"/dashboard" + q}>Dashboard</NavLink>
           <NavLink to="/" end>Home</NavLink>
+          <NavLink to={"/dashboard" + q}>Dashboard</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to={"/project" + q} className={step ? "active" : ""}>Current project</NavLink>
           <NavLink to="/profile">Profile</NavLink>
