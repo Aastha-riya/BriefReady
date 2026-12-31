@@ -26,3 +26,4 @@ textarea { display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 
 .messages { max-height: 45vh; overflow: auto; overflow-wrap: anywhere; }
 .messages .user { background: var(--bg); border-radius: 8px; padding: 0 0.75rem; }
 main { padding-bottom: 5rem; }
+blockquote { border-left: 3px solid var(--accent); margin: 0; padding-left: 0.75rem; } .doc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); padding: 1rem; border-radius: 8px; }

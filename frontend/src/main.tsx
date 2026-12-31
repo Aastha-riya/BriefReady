@@ -3,12 +3,14 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth/AuthProvider";
 import { Layout } from "./components/Layout";
-import { pages } from "./pages";
-import { NotPorted } from "./pages/NotPorted";
 import { Dashboard } from "./pages/Dashboard";
 import { Projects } from "./pages/Projects";
 import { Requirements } from "./pages/Requirements";
 import { Workspace } from "./pages/Workspace";
+import { Profile, Settings } from "./pages/Account";
+import { Specification } from "./pages/Documents";
+import { Clarification, Evidence, Intelligence } from "./pages/Insights";
+import { Project, Review } from "./pages/Work";
 import { SignIn } from "./pages/SignIn";
 import "./styles/theme.css";
 
@@ -20,10 +22,18 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/sign-in" element={<SignIn />} />
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
-              {pages.map((p) => (
-                <Route key={p.path} path={p.path} element={p.title === "Dashboard" ? <Dashboard /> : p.title === "Workspace" ? <Workspace /> : p.title === "Projects" ? <Projects /> : p.title === "Requirements" ? <Requirements />
-                  : <NotPorted title={p.title} />} />
-              ))}
+              <Route path="/" element={<Workspace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/requirements" element={<Requirements />} />
+              <Route path="/intelligence" element={<Intelligence />} />
+              <Route path="/evidence" element={<Evidence />} />
+              <Route path="/clarification-studio" element={<Clarification />} />
+              <Route path="/specification" element={<Specification />} />
+              <Route path="/project" element={<Project />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/review" element={<Review />} />
             </Route>
           </Route>
         </Routes>

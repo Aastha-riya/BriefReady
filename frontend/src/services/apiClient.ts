@@ -28,5 +28,6 @@ export async function api<T>(path: string, body?: unknown, method = body === und
     throw new ApiError(response.status, typeof detail === "string" ? detail : "The request failed.");
   }
   if (response.status === 204) return undefined as T;
+  if (response.headers.get("content-type")?.includes("pdf")) return (await response.blob()) as T;
   return response.json() as Promise<T>;
 }

@@ -11,6 +11,9 @@ from core import supa
 from core.db import PersistenceError
 
 
+
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="BriefReady API")
     app.add_middleware(CORSMiddleware, allow_origins=config.allowed_origins(),
