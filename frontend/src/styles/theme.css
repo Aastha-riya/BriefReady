@@ -13,7 +13,7 @@ nav a:hover, nav a.active { color: var(--text); background: var(--hover); }
 .brand { font-weight: 700; display: flex; gap: 0.5rem; align-items: center; }
 .brand span { background: var(--accent); border-radius: 6px; width: 24px; text-align: center; color: #fff; }
 aside footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; overflow-wrap: anywhere; }
-main { padding: 1.5rem 2rem 6rem; max-width: 1100px; width: 100%; }
+main { padding: 1.5rem 2rem 6rem; max-width: 1500px; width: 100%; margin: 0 auto; min-width: 0; }
 header { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
 .badge { border: 1px solid var(--line); border-radius: 99px; padding: 0 0.75rem; color: var(--muted); }
 .steps { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; padding-bottom: 4px; white-space: nowrap; }
@@ -44,9 +44,7 @@ main .list:not(.donut-wrap .list) > li, .card { background: var(--panel); border
 .auth label { display: flex; flex-direction: column; gap: 0.25rem; }
 blockquote { border-left: 3px solid var(--accent); margin: 0; padding-left: 0.75rem; color: var(--muted); }
 .doc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); padding: 1.25rem; border-radius: 10px; }
-.iris { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
-.chat { width: min(24rem, calc(100vw - 2rem)); padding: 0.75rem; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
-.messages { max-height: 45vh; overflow: auto; overflow-wrap: anywhere; } .messages .user { background: var(--bg); border-radius: 8px; padding: 0 0.75rem; }
+.iris { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; }
 @media (max-width: 760px) { .shell { grid-template-columns: 1fr; } aside nav { flex-direction: row; overflow-x: auto; white-space: nowrap; } main { padding: 1rem 1rem 6rem; } .donut-wrap { flex-direction: column; } }
 .hero { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; } .hero h1 { margin: 0; }
 .avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent), #8b5cf6); }
@@ -55,3 +53,8 @@ blockquote { border-left: 3px solid var(--accent); margin: 0; padding-left: 0.75
 .form h2, .form .wide, .form p { grid-column: 1 / -1; } .form button { justify-self: start; }
 .form label, .stack label { display: flex; flex-direction: column; gap: 0.25rem; }
 .stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.chat { width: min(30rem, calc(100vw - 2rem)); height: min(40rem, calc(100dvh - 2rem)); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 16px 48px rgb(0 0 0 / 0.45); }
+.chat.large { width: min(60rem, calc(100vw - 2rem)); height: calc(100dvh - 2rem); }
+.chat-head, .chat-foot, .chat form { display: flex; gap: 0.5rem; align-items: center; } .chat-head div { margin-right: auto; }
+.chat form textarea { flex: 1; margin: 0; resize: none; }
+.messages { flex: 1; min-height: 0; overflow: auto; overflow-wrap: anywhere; } .messages .user { background: var(--bg); border-radius: 8px; padding: 0 0.75rem; }
