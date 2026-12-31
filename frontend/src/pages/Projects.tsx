@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { getPref } from "../prefs";
 import { api } from "../services/apiClient";
 
 type Project = { id: number; name: string; status: string };
@@ -8,6 +9,7 @@ export function Projects() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [name, setName] = useState("");
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState(getPref("filter", "All"));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +49,7 @@ export function Projects() {
       void run(() => api(`/api/projects/${p.id}`, undefined, "DELETE"));
   }
 
-  const shown = projects?.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
+  const shown = projects?.filter((p) => (filter === "All" || p.status === filter) && p.name.toLowerCase().includes(search.toLowerCase()));
   return (
     <>
       <h1>Projects</h1>
@@ -58,6 +60,10 @@ export function Projects() {
       </form>
       <input aria-label="Search projects" placeholder="Search projects" value={search}
         onChange={(e) => setSearch(e.target.value)} />
+{" "}
+      <select aria-label="Status filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        {["All", "Draft", "Under Review", "Approved", "Completed"].map((s) => <option key={s}>{s}</option>)}
+      </select>
       <p role="alert">{error}</p>
       {!shown ? <p role="status">{error ? "" : "Loading…"}</p> : shown.length === 0 ? <p>No projects found.</p> : (
         <ul className="list">

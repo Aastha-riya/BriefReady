@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { api } from "../services/apiClient";
+import { getPref } from "../prefs";
 import { supabase } from "../services/supabase";
 import { Iris } from "./Iris";
 
 const STEPS = [["/project", "Summary"], ["/requirements", "Requirements"], ["/intelligence", "Insights"],
   ["/evidence", "Evidence"], ["/clarification-studio", "Clarify"], ["/specification", "Specification"], ["/review", "Review"]];
+let started = false; // the start page applies once per page load
 type Project = { id: number; name: string; status: string };
 
 export function Layout() {
@@ -34,6 +36,11 @@ export function Layout() {
     localStorage.setItem(key, String(current.id));
     if (inProject && params.get("project") !== String(current.id)) setParams({ project: String(current.id) }, { replace: true });
   }, [current, inProject, params, setParams, key]);
+  useEffect(() => {
+    if (started) return;
+    started = true;
+    if (pathname === "/" && getPref("start", "/") !== "/") navigate(getPref("start"), { replace: true });
+  }, []);
   const q = current ? `?project=${current.id}` : "";
 
   return (

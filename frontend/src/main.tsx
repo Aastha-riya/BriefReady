@@ -12,6 +12,7 @@ import { Specification } from "./pages/Documents";
 import { Clarification, Evidence, Intelligence } from "./pages/Insights";
 import { Project, Review } from "./pages/Work";
 import { SignIn } from "./pages/SignIn";
+import { getPref, setPref } from "./prefs";
 import "./styles/theme.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -41,3 +42,5 @@ createRoot(document.getElementById("root")!).render(
     </AuthProvider>
   </StrictMode>,
 );
+
+setPref("theme", getPref("theme", "dark"));
