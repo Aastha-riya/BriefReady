@@ -6,6 +6,11 @@ import type { Analysis } from "./common";
 
 type Draft = { text: string; target: string; busy: string; error: string; saved: string; analysis: Analysis | null };
 const empty: Draft = { text: "", target: "", busy: "", error: "", saved: "", analysis: null };
+const EXAMPLES: Record<string, string> = {
+  "Online store": "We need an online store where customers can browse products, pay online and track their orders.",
+  "Booking app": "Our clinic wants an app where patients book, reschedule and get reminders for appointments.",
+  "Portfolio site": "I need a simple, modern website to show my design work and collect enquiries.",
+};
 // A running request writes here, so leaving the page does not lose it.
 const drafts = new Map<string, Draft>();
 const listeners = new Set<() => void>();
@@ -52,26 +57,56 @@ export function Workspace() {
     }
   }
 
+  const user = useAuth().session!.user;
+  const who = String(user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "").split(" ")[0];
+  const stage = draft.busy.startsWith("Analysing") ? 1 : draft.busy ? 2 : 0;
+
   return (
     <>
-      <h1>New analysis</h1>
-      <p className="muted">Paste the client's message. The result is saved automatically.</p>
-      <section className="card">
-        <textarea aria-label="Client request" rows={10} maxLength={8000} value={draft.text} disabled={!!draft.busy}
-          onChange={(e) => update({ text: e.target.value, analysis: null })} placeholder="Paste the client's message" />
-        <div className="row">
-          <select aria-label="Save to" value={draft.target} disabled={!!draft.busy} onChange={(e) => update({ target: e.target.value })}>
-            <option value="">New project</option>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          <button onClick={() => void submit()} disabled={!!draft.busy || !draft.text.trim()}>
-            {draft.analysis ? "Retry save" : "Analyse request"}
-          </button>
+      <h1>Welcome, {who}</h1>
+      <section className="hero-panel">
+        <div>
+          <h2 className="title">Paste a request. Get a clear brief.</h2>
+          <p className="muted">BriefReady finds the requirements, gaps and questions to ask your client.</p>
+          <div className="prompt">
+            <textarea aria-label="Client request" rows={3} maxLength={8000} value={draft.text} disabled={!!draft.busy}
+              onChange={(e) => update({ text: e.target.value, analysis: null })} placeholder="Describe what your client is asking for…" />
+            <div className="row">
+              <select aria-label="Save to" value={draft.target} disabled={!!draft.busy} onChange={(e) => update({ target: e.target.value })}>
+                <option value="">New project</option>
+                {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <button onClick={() => void submit()} disabled={!!draft.busy || !draft.text.trim()}>
+                {draft.analysis ? "Retry save" : "✦ Analyse request"}
+              </button>
+            </div>
+          </div>
+          <p role="alert">{draft.error}</p>
+          {draft.saved && <p>Saved. <Link to={`/project?project=${draft.saved}`}>Open project</Link></p>}
         </div>
-        {draft.busy && <p role="status" className="loading">{draft.busy}</p>}
-        <p role="alert">{draft.error}</p>
-        {draft.saved && <p>Saved. <Link to={`/project?project=${draft.saved}`}>Open project</Link></p>}
+        <div className="card progress-card">
+          <h2 role="status">{draft.busy || "How it works"}</h2>
+          <ol>{["Paste the client's message", "AI reads and checks it", "Saved as a project"].map((text, i) => (
+            <li key={text} className={draft.busy && i === stage ? "now loading" : ""}>{text}</li>
+          ))}</ol>
+        </div>
       </section>
+
+      <div className="chips">
+        <span className="muted">Try an example:</span>
+        {Object.entries(EXAMPLES).map(([label, text]) => (
+          <button key={label} className="ghost" disabled={!!draft.busy} onClick={() => update({ text, analysis: null })}>{label}</button>
+        ))}
+      </div>
+
+      <h2 className="title">Everything you need to scope smarter</h2>
+      <div className="grid">
+        {[["/projects", "Your projects", "Search, filter and reopen saved briefs."],
+          ["/dashboard", "Dashboard", "Status, priorities and scope stability at a glance."],
+          ["/clarification-studio", "Clarify", "Turn gaps into questions and record the answers."]].map(([to, title, text]) => (
+          <Link key={to} to={to} className="card feature"><h2>{title}</h2><p className="muted">{text}</p></Link>
+        ))}
+      </div>
     </>
   );
 }

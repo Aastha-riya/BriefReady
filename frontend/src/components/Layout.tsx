@@ -47,9 +47,17 @@ export function Layout() {
     <div className="shell">
       <aside>
         <div className="brand"><span>B</span>BriefReady</div>
+        <form className="search" role="search" onSubmit={(e) => {
+          e.preventDefault();
+          navigate(`/projects?q=${encodeURIComponent(String(new FormData(e.currentTarget).get("q")))}`);
+          e.currentTarget.reset();
+        }}>
+          <input name="q" aria-label="Search all projects" placeholder="Search your projects…" />
+          <button>Search</button>
+        </form>
         <nav>
           <NavLink to={"/dashboard" + q}>Dashboard</NavLink>
-          <NavLink to="/" end>New analysis</NavLink>
+          <NavLink to="/" end>Home</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           <NavLink to={"/project" + q} className={step ? "active" : ""}>Current project</NavLink>
           <NavLink to="/profile">Profile</NavLink>

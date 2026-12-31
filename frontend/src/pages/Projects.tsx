@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getPref } from "../prefs";
 import { api } from "../services/apiClient";
 
@@ -8,7 +8,9 @@ type Project = { id: number; name: string; status: string };
 export function Projects() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [name, setName] = useState("");
-  const [search, setSearch] = useState("");
+  const query = useSearchParams()[0].get("q") ?? "";
+  const [search, setSearch] = useState(query);
+  useEffect(() => setSearch(query), [query]);
   const [filter, setFilter] = useState(getPref("filter", "All"));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
