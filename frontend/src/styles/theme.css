@@ -80,3 +80,15 @@ main { max-width: 1232px; padding-top: 2rem; }
 .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card h2 { padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
 @media (max-width: 760px) { .grid:not(.kpis):has(.donut) { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Violet depth background with raised, 3D surfaces. */
+:root { --bg: #111114; --panel: #1f1f27; --line: #3a3a4a; --text: #f6f6fa; --muted: #b4b4c4; --raise: 0 10px 24px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08); --page: linear-gradient(135deg, #111114 35%, #1c1a30 70%, #322d5c); }
+:root[data-theme="light"] { --bg: #ffffff; --panel: #ffffff; --line: #dde3ee; --text: #141a27; --muted: #5b6579; --raise: 0 10px 24px rgb(40 40 90 / 0.14); --page: linear-gradient(135deg, #f7f8fc 35%, #e6e4fb); }
+body { background: var(--page) fixed; min-height: 100vh; }
+aside { background: transparent; }
+.card, .hero-panel, .auth, .doc, .chat, main .list:not(.donut-wrap .list) > li { background: linear-gradient(160deg, var(--panel), var(--bg)); box-shadow: var(--raise); }
+a.card { transition: transform 0.18s, box-shadow 0.18s; }
+a.card:hover { transform: translateY(-5px); box-shadow: 0 18px 34px rgb(111 99 232 / 0.35); }
+button:not(.ghost):not(.link) { background: linear-gradient(180deg, #8176f0, #5b4fd6); box-shadow: 0 4px 0 #3d349c, 0 8px 16px rgb(0 0 0 / 0.3); }
+button:not(.ghost):not(.link):not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #3d349c; }
+.chips .ghost { background: var(--panel); box-shadow: 0 3px 0 var(--line); }
+@media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
