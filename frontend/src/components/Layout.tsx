@@ -1,35 +1,71 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-import { Iris } from "./Iris";
-import { pages } from "../pages";
 import { api } from "../services/apiClient";
 import { supabase } from "../services/supabase";
+import { Iris } from "./Iris";
+
+const STEPS = [["/project", "Summary"], ["/requirements", "Requirements"], ["/intelligence", "Insights"],
+  ["/evidence", "Evidence"], ["/clarification-studio", "Clarify"], ["/specification", "Specification"], ["/review", "Review"]];
+type Project = { id: number; name: string; status: string };
 
 export function Layout() {
   const { session } = useAuth();
-  const [apiState, setApiState] = useState("checking");
+  const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [error, setError] = useState("");
+  const [loadedFor, setLoadedFor] = useState("");
+  const key = `briefready:project:${session!.user.id}`;
   useEffect(() => {
-    // A protected request, so "connected" means the API accepted this sign-in.
-    api("/api/profile").then(() => setApiState("connected"), (e: Error) => setApiState(e.message));
-  }, []);
+    api<Project[]>("/api/projects").then((p) => { setProjects(p); setLoadedFor(pathname); setError(""); }, (e: Error) => setError(e.message));
+  }, [pathname]);
+
+  const wanted = params.get("project") ?? localStorage.getItem(key);
+  const current = projects?.find((p) => String(p.id) === wanted) 
+    // Fall back only once the list is fresh: a just-created project may not be in the old one.
+    ?? (loadedFor === pathname ? projects?.[0] : undefined);
+  const step = STEPS.some(([path]) => path === pathname);
+  const inProject = step || pathname === "/dashboard";
+  // Keeps the URL and every tab on the same project.
+  useEffect(() => {
+    if (!current) return;
+    localStorage.setItem(key, String(current.id));
+    if (inProject && params.get("project") !== String(current.id)) setParams({ project: String(current.id) }, { replace: true });
+  }, [current, inProject, params, setParams, key]);
+  const q = current ? `?project=${current.id}` : "";
+
   return (
-    <div className="layout">
+    <div className="shell">
       <aside>
-        <div className="brand">
-          <b>◆</b> BriefReady<small>Turn client requests into clear project briefs</small>
-        </div>
+        <div className="brand"><span>B</span>BriefReady</div>
         <nav>
-          {pages.map((p) => (
-            <NavLink key={p.path} to={p.path} end>{p.title}</NavLink>
-          ))}
+          <NavLink to={"/dashboard" + q}>Dashboard</NavLink>
+          <NavLink to="/" end>New analysis</NavLink>
+          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to={"/project" + q} className={step ? "active" : ""}>Current project</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
+          <NavLink to="/settings">Settings</NavLink>
         </nav>
-        <p role="status">API: {apiState}</p>
-        <p>{session?.user.email}</p>
-        <button onClick={() => supabase?.auth.signOut({ scope: "local" })}>Sign out</button>
+        <footer>
+          <small>{session?.user.email}</small>
+          <button className="ghost" onClick={() => supabase?.auth.signOut({ scope: "local" })}>Sign out</button>
+        </footer>
       </aside>
       <main>
-        <Outlet />
+        {error && <p role="alert">{error}</p>}
+        {inProject && current && (
+          <header>
+            <select aria-label="Project" value={current.id}
+              onChange={(e) => navigate(`${pathname}?project=${e.target.value}`)}>
+              {projects!.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <span className="badge">{current.status}</span>
+          </header>
+        )}
+        {step && current && <nav className="steps">{STEPS.map(([path, label]) => <NavLink key={path} to={path + q}>{label}</NavLink>)}</nav>}
+        {inProject && projects?.length === 0 ? <p className="card">No projects yet. <NavLink to="/">Analyse your first request</NavLink>.</p> : <Outlet />}
       </main>
       <Iris />
     </div>

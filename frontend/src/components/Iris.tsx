@@ -12,7 +12,7 @@ export function Iris() {
     <div className="iris">
       {/* key: each project has its own conversation and state */}
       {open && <Chat key={project ?? "general"} project={project} />}
-      <button aria-expanded={open} onClick={() => setOpen(!open)}>💬 Ask IRIS</button>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>Ask IRIS</button>
     </div>
   );
 }

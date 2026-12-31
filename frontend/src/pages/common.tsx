@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../services/apiClient";
 
 export type Req = { id: string; description: string; status: string; category: string; quote?: string | null };
@@ -37,33 +37,13 @@ export function useAction() {
   return { busy, message, run };
 }
 
-/** Title, project picker and the chosen project's latest version. */
+/** Title and the selected project's latest version. The picker lives in the layout. */
 export function ProjectPage({ title, children }: { title: string; children: (ctx: Ctx) => ReactNode }) {
-  const [params, setParams] = useSearchParams();
-  const [projects, setProjects] = useState<{ id: number; name: string }[] | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    api<{ id: number; name: string }[]>("/api/projects").then(setProjects, (e: Error) => setError(e.message));
-  }, []);
-  const id = params.get("project") ?? (projects?.[0] ? String(projects[0].id) : "");
-  useEffect(() => {
-    if (id && !params.get("project")) setParams({ project: id }, { replace: true });
-  }, [id, params, setParams]);
+  const id = useSearchParams()[0].get("project");
   return (
     <>
       <h1>{title}</h1>
-      <p role="alert">{error}</p>
-      {projects?.length === 0 && <p>No projects yet. <Link to="/">Analyse a request</Link> first.</p>}
-      {id && projects && (
-        <>
-          <label>Project{" "}
-            <select value={id} onChange={(e) => setParams({ project: e.target.value })}>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </label>
-          <Loaded key={id} id={id}>{children}</Loaded>
-        </>
-      )}
+      {id && <Loaded key={id} id={id}>{children}</Loaded>}
     </>
   );
 }

@@ -1,96 +1,75 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Bars, Donut, Trend } from "../components/Charts";
 import { api } from "../services/apiClient";
+import type { Analysis, Version } from "./common";
 
-type Project = { id: number; name: string; status: string };
-type Requirement = { id: string; description: string; status: string; category: string };
-type Version = { version_number: number; analysis_json: string };
 type Stability = { percent: number; added: string[]; removed: string[]; modified: string[] };
-type Data = { versions: number; latest: Requirement[]; numbers?: [number, number]; stability?: Stability; previous: Requirement[] };
-
-const requirements = (v: Version) => (JSON.parse(v.analysis_json) as { requirements: Requirement[] }).requirements;
 
 export function Dashboard() {
-  const [params, setParams] = useSearchParams();
-  const [projects, setProjects] = useState<Project[] | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    api<Project[]>("/api/projects").then(setProjects, (e: Error) => setError(e.message));
-  }, []);
-  const selected = params.get("project") ?? (projects?.[0] ? String(projects[0].id) : "");
-  useEffect(() => {
-    if (selected && !params.get("project")) setParams({ project: selected }, { replace: true });
-  }, [selected, params, setParams]);
-
-  return (
-    <>
-      <h1>Dashboard</h1>
-      <p role="alert">{error}</p>
-      {!projects ? <p role="status">{error ? "" : "Loading…"}</p> : projects.length === 0 ? (
-        <p>No projects yet. <Link to="/">Analyse a request</Link> to create one.</p>
-      ) : (
-        <>
-          <label>Project{" "}
-            <select value={selected} onChange={(e) => setParams({ project: e.target.value })}>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.status})</option>)}
-            </select>
-          </label>
-          {/* key: a slow response for one project can never appear under another */}
-          <Summary key={selected} project={selected} />
-        </>
-      )}
-    </>
-  );
+  const project = useSearchParams()[0].get("project");
+  return project ? <Board key={project} project={project} /> : <p role="status">Loading…</p>;
 }
 
-function Summary({ project }: { project: string }) {
-  const [data, setData] = useState<Data | null>(null);
+function Board({ project }: { project: string }) {
+  const [versions, setVersions] = useState<Version[] | null>(null);
+  const [history, setHistory] = useState<(Stability & { label: string })[]>([]);
   const [error, setError] = useState("");
-
   useEffect(() => {
     async function load() {
-      const all = await api<Version[]>(`/api/projects/${project}/versions`);
-      // Newest two by version number, whatever order they arrive in.
-      const [latest, previous] = [...all].sort((a, b) => b.version_number - a.version_number);
-      const next: Data = { versions: all.length, latest: latest ? requirements(latest) : [], previous: [] };
-      if (previous) {
-        next.previous = requirements(previous);
-        next.numbers = [previous.version_number, latest.version_number];
-        next.stability = await api<Stability>("/api/scope-stability", { previous: next.previous, latest: next.latest });
-      }
-      setData(next);
+      const all = (await api<Version[]>(`/api/projects/${project}/versions`)).sort((a, b) => a.version_number - b.version_number);
+      setVersions(all);
+      const recent = all.slice(-7);
+      const reqs = (v: Version) => (JSON.parse(v.analysis_json) as Analysis).requirements;
+      setHistory(await Promise.all(recent.slice(1).map(async (v, i) => ({
+        label: `v${v.version_number}`,
+        ...(await api<Stability>("/api/scope-stability", { previous: reqs(recent[i]), latest: reqs(v) })),
+      }))));
     }
     load().catch((e: Error) => setError(e.message));
   }, [project]);
 
   if (error) return <p role="alert">{error}</p>;
-  if (!data) return <p role="status">Loading…</p>;
-  if (!data.versions) return <p>This project has no saved version yet.</p>;
-
-  const count = (status: string) => data.latest.filter((r) => r.status === status).length;
-  const describe = (id: string) =>
-    (data.latest.find((r) => r.id === id) ?? data.previous.find((r) => r.id === id))?.description;
-  const { stability, numbers } = data;
+  if (!versions) return <p role="status">Loading…</p>;
+  const latest = versions.at(-1);
+  if (!latest) return <p className="card">No analysis yet. <Link to="/">Analyse a request</Link>.</p>;
+  const a = JSON.parse(latest.analysis_json) as Analysis;
+  const status = (s: string) => a.requirements.filter((r) => r.status === s).length;
+  const moscow = (m: string | null) => a.requirements.filter((r) => ((r as { moscow?: string | null }).moscow ?? null) === m).length;
+  const last = history.at(-1);
+  const q = `?project=${project}`;
+  const kpis = [
+    ["Requirements", a.requirements.length, "/requirements"],
+    ["Open questions", a.clarification_questions.length, "/clarification-studio"],
+    ["Scope risks", a.scope_risks.length, "/intelligence"],
+    ["Scope stability", last ? `${last.percent.toFixed(1)}%` : "–", "/project"],
+  ] as const;
 
   return (
     <>
-      <p>
-        {data.versions} saved version(s). {count("CONFIRMED")} confirmed, {count("UNCLEAR")} unclear,{" "}
-        {count("MISSING")} missing. <Link to={`/requirements?project=${project}`}>Open requirements</Link>
-      </p>
-      <h2>Scope Stability</h2>
-      {!stability || !numbers ? <p>Save a second version to compare.</p> : (
-        <>
-          <p className="big">{stability.percent.toFixed(1)}%</p>
-          <p>Version {numbers[0]} compared with version {numbers[1]}.</p>
-          {(["added", "removed", "modified"] as const).map((kind) => stability[kind].length > 0 && (
-            <section key={kind}>
-              <h3>{kind[0].toUpperCase() + kind.slice(1)}</h3>
-              <ul>{stability[kind].map((id) => <li key={id}>{id}: {describe(id)}</li>)}</ul>
-            </section>
-          ))}
-        </>
-      )}
+      <div className="grid kpis">{kpis.map(([label, value, to]) => (
+        <Link className="card" key={label} to={to + q}><small>{label}</small><b>{value}</b></Link>
+      ))}</div>
+      <div className="grid">
+        <section className="card"><h2>Requirement status</h2>
+          <Donut items={["CONFIRMED", "UNCLEAR", "MISSING", "EXCLUDED"].map((s) => ({ label: s[0] + s.slice(1).toLowerCase(), value: status(s) }))} />
+        </section>
+        <section className="card"><h2>MoSCoW priorities</h2>
+          <Bars items={[...["Must", "Should", "Could", "Won't"].map((m) => ({ label: m, value: moscow(m) })), { label: "Not set", value: moscow(null) }]} />
+        </section>
+        <section className="card"><h2>Scope Stability</h2>
+          {last ? (
+            <>
+              <Trend points={history.map((h) => ({ label: h.label, value: Math.round(h.percent * 10) / 10 }))} />
+              <small>Latest change: {last.added.length} added, {last.removed.length} removed, {last.modified.length} modified</small>
+            </>
+          ) : <p>Appears after a second version.</p>}
+        </section>
+        <section className="card"><h2>Findings</h2>
+          <Bars items={[{ label: "Unclear wording", value: a.ambiguities.length }, { label: "Risks", value: a.scope_risks.length },
+            { label: "Contradictions", value: a.contradictions.length }, { label: "Deliverables", value: a.deliverables.length }]} />
+        </section>
+      </div>
     </>
   );
 }
