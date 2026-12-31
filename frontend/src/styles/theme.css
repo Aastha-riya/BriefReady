@@ -74,3 +74,12 @@ main { max-width: 1232px; padding-top: 2rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0 0.5rem; }
 .feature { color: var(--text); text-decoration: none; min-height: 8rem; } .feature:hover { border-color: var(--accent); }
 @media (max-width: 760px) { .hero-panel { grid-template-columns: 1fr; padding: 1rem; } .search { order: 2; width: 100%; flex-basis: 100%; } }
+/* Moving background: only transform is animated, so it stays smooth. */
+body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 20% 30%, rgb(111 99 232 / 0.22), transparent 35%),
+    radial-gradient(circle at 80% 20%, rgb(56 189 248 / 0.14), transparent 32%),
+    radial-gradient(circle at 60% 80%, rgb(217 70 239 / 0.14), transparent 35%);
+  animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate(-6%, -4%) scale(1); } 50% { transform: translate(5%, 3%) scale(1.12); } to { transform: translate(-2%, 6%) scale(1.04); } }
+aside { background: transparent; }
+@media (prefers-reduced-motion: reduce) { body::before, .loading { animation: none; } }
